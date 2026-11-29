@@ -12,6 +12,14 @@ import sys
 import tempfile
 from pathlib import Path
 
+# Linux SQLite patch for ChromaDB on Streamlit Community Cloud
+if sys.platform.startswith("linux"):
+    try:
+        __import__("pysqlite3")
+        sys.modules["sqlite3"] = sys.modules.pop("pysqlite3")
+    except ImportError:
+        pass
+
 # Ensure project root is on sys.path so 'src' can be imported when running via Streamlit
 PROJECT_ROOT = Path(__file__).resolve().parent.parent.parent
 if str(PROJECT_ROOT) not in sys.path:
@@ -157,6 +165,42 @@ st.markdown("""
 # ─── Initialization ─────────────────────────────────────────────────────────
 
 
+def get_vectorstore_doc_count(vectorstore) -> int:
+    """Get the current count of vectors in the vector store."""
+    try:
+        if hasattr(vectorstore, "_collection"):
+            return vectorstore._collection.count()
+        if hasattr(vectorstore, "index") and hasattr(vectorstore.index, "ntotal"):
+            return vectorstore.index.ntotal
+    except Exception:
+        pass
+    return 0
+
+
+def seed_sample_documents_if_empty(vectorstore, settings: Settings) -> int:
+    """Automatically index sample documents on startup if the vector store is empty."""
+    try:
+        current_count = get_vectorstore_doc_count(vectorstore)
+        if current_count > 0:
+            return current_count
+
+        sample_dir = PROJECT_ROOT / "docs" / "sample"
+        if not sample_dir.exists():
+            return 0
+
+        sample_files = [p for p in sample_dir.iterdir() if p.suffix.lower() in SUPPORTED_EXTENSIONS]
+        if not sample_files:
+            return 0
+
+        num_chunks = ingest_documents(sample_files, vectorstore, settings)
+        save_faiss_index(vectorstore, settings)
+        return num_chunks
+    except Exception as e:
+        import logging
+        logging.getLogger(__name__).warning("Could not auto-seed sample documents: %s", e)
+        return 0
+
+
 @st.cache_resource
 def init_pipeline():
     """Initialize the RAG pipeline (cached across reruns)."""
@@ -164,6 +208,7 @@ def init_pipeline():
     settings = get_settings()
     embeddings = build_embeddings(settings)
     vectorstore = build_vectorstore(settings, embeddings)
+    seed_sample_documents_if_empty(vectorstore, settings)
     llm = build_llm(settings)
     ask = build_rag_chain(llm, vectorstore, settings)
     return settings, vectorstore, ask
@@ -209,17 +254,20 @@ with st.sidebar:
     st.header("⚙️ Configuration")
     try:
         settings = get_settings()
+        _, vectorstore, _ = init_pipeline()
+        total_chunks = get_vectorstore_doc_count(vectorstore)
         st.markdown(f"""
         | Setting | Value |
         |---------|-------|
         | **LLM** | `{settings.llm_provider.value}` |
         | **Model** | `{getattr(settings, f'{settings.llm_provider.value}_model', 'n/a')}` |
         | **Vector Store** | `{settings.vector_store.value}` |
+        | **Indexed Chunks** | `{total_chunks}` |
         | **Chunk Size** | `{settings.chunk_size}` |
         | **Top-K** | `{settings.retrieval_top_k}` |
         """)
     except Exception:
-        st.warning("Configure your `.env` file to get started.")
+        st.warning("Configure your `.env` file or Streamlit Secrets to get started.")
 
 # ─── Main: Chat Interface ───────────────────────────────────────────────────
 

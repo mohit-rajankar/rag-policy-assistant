@@ -7,12 +7,25 @@ Defaults are tuned for a reasonable out-of-the-box experience.
 
 from __future__ import annotations
 
+import os
 from enum import Enum
 from pathlib import Path
 from functools import lru_cache
 
 from pydantic import Field
 from pydantic_settings import BaseSettings, SettingsConfigDict
+
+
+def _sync_streamlit_secrets() -> None:
+    """Import secrets from Streamlit Cloud into os.environ if available."""
+    try:
+        import streamlit as st
+        if hasattr(st, "secrets"):
+            for key, val in st.secrets.items():
+                if isinstance(val, (str, int, float, bool)) and key not in os.environ:
+                    os.environ[key] = str(val)
+    except Exception:
+        pass
 
 
 class LLMProvider(str, Enum):
@@ -85,4 +98,5 @@ class Settings(BaseSettings):
 @lru_cache
 def get_settings() -> Settings:
     """Singleton accessor — cached after first call."""
+    _sync_streamlit_secrets()
     return Settings()
