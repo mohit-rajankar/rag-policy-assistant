@@ -22,8 +22,11 @@ def _sync_streamlit_secrets() -> None:
         import streamlit as st
         if hasattr(st, "secrets"):
             for key, val in st.secrets.items():
-                if isinstance(val, (str, int, float, bool)) and key not in os.environ:
-                    os.environ[key] = str(val)
+                if isinstance(val, (str, int, float, bool)):
+                    str_val = str(val)
+                    os.environ[key] = str_val
+                    os.environ[key.upper()] = str_val
+                    os.environ[key.lower()] = str_val
     except Exception:
         pass
 
@@ -59,7 +62,7 @@ class Settings(BaseSettings):
 
     # Groq
     groq_api_key: str = ""
-    groq_model: str = "llama-3.1-8b-instant"
+    groq_model: str = "openai/gpt-oss-20b"
 
     # OpenAI
     openai_api_key: str = ""

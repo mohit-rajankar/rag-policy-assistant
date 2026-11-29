@@ -11,8 +11,8 @@ def test_build_llm_groq():
     settings = Settings(
         llm_provider=LLMProvider.GROQ,
         groq_api_key="gsk_test_key",
-        groq_model="llama-3.1-8b-instant",
+        groq_model="openai/gpt-oss-20b",
     )
     llm = build_llm(settings)
     assert isinstance(llm, ChatGroq)
-    assert llm.model_name == "llama-3.1-8b-instant"
+    assert llm.model_name == "openai/gpt-oss-20b"
