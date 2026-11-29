@@ -177,19 +177,3 @@ make test
 # or: pytest tests/ -v
 ```
 
-## 🛣️ Roadmap
-
-- [ ] Conversation memory (multi-turn context)
-- [ ] Hybrid search (keyword + semantic)
-- [ ] Document management UI (view/delete indexed docs)
-- [ ] Streaming responses
-- [ ] Authentication & multi-user support
-- [ ] API endpoint (FastAPI) alongside the UI
-
-## 📄 License
-
-MIT — see [LICENSE](LICENSE) for details.
-
----
-
-Built by [bludragon-ai](https://github.com/bludragon-ai)
