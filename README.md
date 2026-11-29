@@ -19,7 +19,7 @@ A production-quality **Retrieval-Augmented Generation** agent that lets you uplo
 - **🔎 Semantic search** — Vector similarity retrieval via ChromaDB or FAISS
 - **💬 Conversational UI** — Clean Streamlit chat interface with message history
 - **📚 Source citations** — Every answer references the exact documents and pages used
-- **🔌 Pluggable LLM** — Switch between OpenAI, Anthropic, or Ollama with one env var
+- **🔌 Pluggable LLM** — Switch between Groq, OpenAI, Anthropic, or Ollama with one env var
 - **🐳 Dockerized** — One command to build and run
 
 ## 🏗️ Architecture
@@ -49,7 +49,7 @@ A production-quality **Retrieval-Augmented Generation** agent that lets you uplo
 
 ### Prerequisites
 - Python 3.12+
-- An LLM API key (OpenAI, Anthropic, or local Ollama)
+- An LLM API key (Groq, OpenAI, Anthropic, or local Ollama)
 - **No API key needed for embeddings** — uses local HuggingFace model by default
 
 ### 1. Clone & Install
@@ -102,7 +102,9 @@ All settings are controlled via environment variables (see [`.env.example`](.env
 
 | Variable | Default | Description |
 |----------|---------|-------------|
-| `LLM_PROVIDER` | `openai` | LLM backend: `openai`, `anthropic`, `ollama` |
+| `LLM_PROVIDER` | `groq` | LLM backend: `groq`, `openai`, `anthropic`, `ollama` |
+| `GROQ_API_KEY` | — | Your Groq API key |
+| `GROQ_MODEL` | `llama-3.1-8b-instant` | Groq model to use |
 | `OPENAI_API_KEY` | — | Your OpenAI API key |
 | `OPENAI_MODEL` | `gpt-4o-mini` | OpenAI model to use |
 | `EMBEDDING_PROVIDER` | `huggingface` | Embedding backend: `huggingface` (local) or `openai` |
@@ -111,6 +113,16 @@ All settings are controlled via environment variables (see [`.env.example`](.env
 | `CHUNK_SIZE` | `1000` | Document chunk size (characters) |
 | `CHUNK_OVERLAP` | `200` | Overlap between chunks |
 | `RETRIEVAL_TOP_K` | `4` | Number of chunks retrieved per query |
+
+### Using with Groq
+
+```bash
+# Set in .env:
+LLM_PROVIDER=groq
+GROQ_API_KEY=gsk_your_actual_key_here
+GROQ_MODEL=llama-3.1-8b-instant
+# Embeddings use local HuggingFace by default — no extra API key needed!
+```
 
 ### Using with Anthropic (no OpenAI key needed)
 

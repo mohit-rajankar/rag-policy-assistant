@@ -14,6 +14,15 @@ logger = logging.getLogger(__name__)
 def build_llm(settings: Settings) -> BaseChatModel:
     """Return a chat model instance based on settings.llm_provider."""
 
+    if settings.llm_provider == LLMProvider.GROQ:
+        logger.info("Using Groq LLM: %s", settings.groq_model)
+        from langchain_groq import ChatGroq
+        return ChatGroq(
+            api_key=settings.groq_api_key,
+            model=settings.groq_model,
+            temperature=0,
+        )
+
     if settings.llm_provider == LLMProvider.ANTHROPIC:
         logger.info("Using Anthropic LLM: %s", settings.anthropic_model)
         from langchain_anthropic import ChatAnthropic
